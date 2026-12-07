@@ -363,3 +363,71 @@ DATA.md), plus this docs commit.
   remain.
 
 **Commits.** `36cc775` (Recommendation.md), `f72c728` (README.md), plus this docs commit.
+
+---
+
+## Phase 6 - Reproducibility check
+
+**What and why.**
+- **`run_all.sh`** runs every phase end to end:
+  - creates `.venv` from `requirements.txt` if it is missing;
+  - creates the data folders;
+  - stops with a clear message if the two archives are missing;
+  - runs the five scripts in order with timings;
+  - stops at the first error (`set -euo pipefail`).
+- **Test from scratch:**
+  - a **fresh clone** of the GitHub repository in a temporary folder;
+  - a **fresh venv** created by the script itself;
+  - only the two `.7z` archives added (symlinked);
+  - then `./run_all.sh` was run.
+
+**Result of the fresh-clone run** (exit code 0, 25.6 min in total):
+
+| Step | Time |
+|---|---|
+| Create venv + install requirements | 107 s |
+| Download readme + extract archives | 333 s |
+| Coverage scan | 154 s |
+| Raw House 1 cleaning | 59 s |
+| Washing-machine EDA (incl. building `data/processed/`) | 78 s |
+| Disaggregation model | 806 s |
+
+- `git status` in the fresh clone afterwards showed **no changes** to any
+  committed file. Every regenerated table in `reports/` and every figure in
+  `reports/figures/` was **byte-identical** to the committed version.
+- The full pipeline is reproducible from a clean checkout, with fixed seeds,
+  deterministic LightGBM and relative paths.
+
+**Fixes made.**
+- The run printed 6 LightGBM deprecation warnings (`eval_set` → `eval_X` /
+  `eval_y`). The calls were updated, and `train_model.py` was re-run: no
+  warnings, and every output file unchanged.
+- **Final documentation pass:**
+  - Setup now says where to put the archives and how much disk space is
+    needed;
+  - run times were corrected to the measured ones (the model takes
+    13-17 min, not ~12);
+  - the reason for scikit-learn is stated correctly: LightGBM's sklearn-style
+    interface needs it, and the code does not import it directly.
+- No other breaks were found.
+
+**Files created/changed.** `run_all.sh`, `src/train_model.py` (LightGBM
+argument names only), `README.md`, `INSTRUCTIONS.md`.
+
+**Re-run.**
+
+```sh
+./run_all.sh     # needs data/raw/REFIT_RAW_081116.7z and data/raw/CLEAN_REFIT_081116.7z
+```
+
+**Outputs.** Same as Phases 1-4.
+
+**Key findings.**
+- The repository runs end to end from a clean clone with one command.
+- The committed results are exactly reproducible.
+- The one manual step left is the browser download of the two archives,
+  because the data host blocks scripted downloads.
+
+**Commits.** `85708e4` (run_all.sh), `d6a4f11` (LightGBM argument fix),
+`83e5421` (README reproducibility note), `319568c` (final docs pass), plus this
+docs commit.
