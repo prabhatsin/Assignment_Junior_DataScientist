@@ -80,3 +80,43 @@ reproducible place for code, data and outputs.
 - The GitHub remote was empty, so this is the first commit on `main`.
 
 **Commits.** `303103b` (setup), plus a follow-up docs commit recording this hash.
+
+---
+
+## Phase 1 - Data acquisition (in progress)
+
+**What and why.** `src/download_data.py` fetches the three files listed in the
+assignment brief into `data/raw/` and extracts the two `.7z` archives with
+py7zr, falling back to the `7z` CLI if py7zr cannot handle the compression.
+It is idempotent: it skips files that already exist and archives that are
+already extracted. Facts from the cleaned-data readme (houses, channels,
+units, sampling, washing-machine channels) are recorded in `DATA.md` section 1.
+
+**Blocker.** The two archive URLs return **HTTP 403** to scripted requests
+(the readme URL works). The script does not try to get around this. Instead
+it prints the URL and the expected file name. Download each archive in a web
+browser, save it to `data/raw/` under that name, then re-run the script and
+it will only extract.
+
+**Files created/changed.** `src/download_data.py`, `DATA.md`, `INSTRUCTIONS.md`.
+
+**Re-run.**
+
+```sh
+.venv/bin/python src/download_data.py
+```
+
+**Outputs.** `data/raw/CLEAN_READ_ME_081116.txt`,
+`data/raw/REFIT_RAW_081116.7z` -> `data/raw/refit_raw/`,
+`data/raw/CLEAN_REFIT_081116.7z` -> `data/raw/refit_clean/` (all git-ignored).
+
+**Key findings (from the readme; to be checked against the data).**
+- 20 houses (1-21, no 14); aggregate + 9 appliance monitors; active power in
+  W, nominally 8 s, logged only on load change and not synchronised.
+- 19/20 houses list a washing-machine channel (not House 12); House 4 has two.
+- Cleaned set: DST-corrected, NaNs forward-filled, IAM spikes > 4000 W set to 0,
+  `Issues` = 1 when the sum of appliances > aggregate.
+- Readme says "2013 - 2014", but 2015 change dates appear, so coverage will
+  be measured from the files.
+
+**Commits.** `50b8f43` (download script + DATA.md readme notes).
