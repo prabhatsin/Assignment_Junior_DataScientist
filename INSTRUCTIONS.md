@@ -318,3 +318,41 @@ DATA.md), plus this docs commit.
 
 **Commits.** `986a9ad` (model code, metrics, figures), `f737e9d`
 (RESULTS.md §2), plus this docs commit.
+
+---
+
+## Phase 5 - Documentation (assignment section 4 + deliverables)
+
+**What and why.**
+- **`Recommendation.md`:** the one-page, utility-facing summary. It covers:
+  - suitable uses and limits;
+  - the opportunity: shift evening washing out of the 17:00-20:00 peak
+    (18 % of washes start then, and the heating block is 78 % of a wash's
+    energy), measured with a randomised trial on peak-window meter load;
+  - limitations: overlapping signatures, missing data, household differences,
+    UK → India;
+  - what changes with 15/30-min data.
+- **`README.md`:** completed with what was built, setup and run steps, data
+  used, assumptions, preprocessing, validation design, trade-offs, AI tools
+  used and possible improvements.
+- Two numbers were computed fresh for the recommendation: the share of washes
+  starting in the 17:00-20:00 peak (18.3 % pooled, 0.6-37.7 % per house) and
+  the heating (> 1 kW) share of cycle energy (77.8 %). Both come from
+  `reports/wm_cycles.csv` and the processed tables.
+
+**Files created/changed.** `Recommendation.md`, `README.md`, `INSTRUCTIONS.md`.
+
+**Re-run.** Documentation only; nothing to run.
+
+**Outputs.** `Recommendation.md`, `README.md`.
+
+**Key findings.**
+- The model is fit for aggregate insight and targeting, not for billing or
+  individual daily figures.
+- The realistic opportunity is shifting load out of the peak, not saving
+  energy: the washing machine is 3-7 % of household electricity.
+- With 15/30-min data, wash-level detection is not realistic. Only
+  statistical estimates over weeks or months, or across groups of homes,
+  remain.
+
+**Commits.** `36cc775` (Recommendation.md), `f72c728` (README.md), plus this docs commit.
