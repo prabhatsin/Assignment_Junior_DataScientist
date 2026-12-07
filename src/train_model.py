@@ -109,18 +109,18 @@ def predict_profile(prof: pd.Series, index: pd.DatetimeIndex) -> np.ndarray:
 
 def fit_regressor(Xtr, ytr, Xva, yva):
     m = lgb.LGBMRegressor(objective="l2", n_estimators=MAX_ROUNDS, **LGB_COMMON)
-    m.fit(Xtr, ytr, eval_set=[(Xva, yva)], eval_metric="l1",
+    m.fit(Xtr, ytr, eval_X=Xva, eval_y=yva, eval_metric="l1",
           callbacks=[lgb.early_stopping(PATIENCE, verbose=False)])
     return m
 
 
 def fit_two_part(Xtr, ytr, Xva, yva):
     clf = lgb.LGBMClassifier(objective="binary", n_estimators=MAX_ROUNDS, **LGB_COMMON)
-    clf.fit(Xtr, ytr > ON_W, eval_set=[(Xva, yva > ON_W)], eval_metric="binary_logloss",
+    clf.fit(Xtr, ytr > ON_W, eval_X=Xva, eval_y=yva > ON_W, eval_metric="binary_logloss",
             callbacks=[lgb.early_stopping(PATIENCE, verbose=False)])
     on_tr, on_va = ytr > ON_W, yva > ON_W
     reg = lgb.LGBMRegressor(objective="l2", n_estimators=MAX_ROUNDS, **LGB_COMMON)
-    reg.fit(Xtr[on_tr], ytr[on_tr], eval_set=[(Xva[on_va], yva[on_va])], eval_metric="l1",
+    reg.fit(Xtr[on_tr], ytr[on_tr], eval_X=Xva[on_va], eval_y=yva[on_va], eval_metric="l1",
             callbacks=[lgb.early_stopping(PATIENCE, verbose=False)])
     return clf, reg
 
