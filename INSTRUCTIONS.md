@@ -44,7 +44,7 @@ mkdir -p data/raw data/clean data/processed
 | 2 | Inspect + clean raw House 1 (~1 min) | `.venv/bin/python src/clean_raw_house1.py` |
 | 3 | Washing-machine EDA, 8 houses (~1.5 min; first run also builds `data/processed/`) | `.venv/bin/python src/wm_eda.py` |
 | 4 | Disaggregation model + evaluation (~12 min, ~5 GB RAM) | `.venv/bin/python src/train_model.py` |
-| All | End-to-end run | `./run_all.sh` _(added in Phase 6)_ |
+| All | End-to-end run of all the above (creates `.venv` if missing; ~26 min) | `./run_all.sh` |
 
 ---
 

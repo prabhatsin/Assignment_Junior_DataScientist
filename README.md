@@ -56,8 +56,21 @@ python3 -m venv .venv
 .venv/bin/python src/train_model.py       # section 3, ~12 min
 ```
 
-Or run everything with `./run_all.sh` _(added in Phase 6)_. Each step is
-explained in [INSTRUCTIONS.md](INSTRUCTIONS.md).
+Or run everything in one go (it also creates `.venv` if it is missing):
+
+```sh
+./run_all.sh      # ~26 min end to end on 4 cores
+```
+
+Each step is explained in [INSTRUCTIONS.md](INSTRUCTIONS.md).
+
+**Reproducibility check.**
+- `run_all.sh` was run from a fresh clone of this repository, with a new
+  venv and only the two archives added.
+- Every report table and figure it regenerated was byte-identical to the
+  committed versions.
+- Seeds are fixed, LightGBM runs in deterministic mode, and all paths are
+  relative.
 
 ## Data used
 
