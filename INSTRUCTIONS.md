@@ -79,4 +79,4 @@ reproducible place for code, data and outputs.
   requests 2.34.2, jupyter 1.1.1.
 - The GitHub remote was empty, so this is the first commit on `main`.
 
-**Commits.** _TBD_
+**Commits.** `303103b` (setup), plus a follow-up docs commit recording this hash.
