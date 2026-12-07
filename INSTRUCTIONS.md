@@ -196,3 +196,60 @@ cross-checked against the official cleaned House 1, with correlation 0.998-0.999
 
 **Commits.** `338f4c5` (pipeline, summary, figures), `e5f0710` (DATA.md),
 plus this docs commit.
+
+---
+
+## Phase 3 - Washing-machine EDA (assignment section 2)
+
+**What and why.**
+- `src/refit.py` holds the shared loader and the cycle rule, so that Phase 4
+  uses exactly the same data and on/off definition. The loader does four
+  things:
+  - fixes the cleaned set's summer-2015 timestamps (still UK local time,
+    moved back 1 h);
+  - resamples to 1-min;
+  - sets stuck, forward-filled values to missing;
+  - fills gaps of ≤ 5 min.
+- `src/wm_eda.py` analyses 8 houses (2, 3, 5, 7, 8, 9, 10, 15) over their
+  full periods:
+  - availability and quality per house;
+  - cycle detection;
+  - hour-of-day and day-of-week patterns (UK local time);
+  - a cross-house comparison of duration, peak power and energy.
+- The cycle thresholds were chosen from the pooled distributions (see
+  RESULTS.md §1.4).
+
+**Files created/changed.** `src/refit.py`, `src/wm_eda.py`,
+`reports/wm_house_summary.csv`, `reports/wm_cycles.csv`,
+`reports/figures/wm_24h_trace.png`, `reports/figures/wm_detected_cycles.png`,
+`reports/figures/wm_cross_house_comparison.png`,
+`reports/figures/wm_usage_patterns.png`, `RESULTS.md` (§1), `DATA.md` (§4),
+`INSTRUCTIONS.md`.
+
+**Re-run** (requires Phase 1 output):
+
+```sh
+.venv/bin/python src/wm_eda.py                          # ~1.5 min
+rm data/processed/house*_1min.csv                       # only to force a rebuild of the cache
+```
+
+**Outputs.**
+- `data/processed/house{N}_1min.csv` (git-ignored, reused by Phase 4)
+- `reports/wm_house_summary.csv`
+- `reports/wm_cycles.csv`
+- `reports/figures/wm_*.png`
+
+**Key findings.**
+- Cycle rule: power > 20 W, pauses < 10 min bridged, ≥ 20 min long. It
+  detects 3,843 cycles, 3.5-11.3 per house per week.
+- The official cleaned data has forward-filled outages that look like
+  flat lines (up to 21 days). Without removing them, "cycles" of up to 2 days
+  were detected. Missing data is 12-27 % of minutes per house.
+- Peak power is a stable ~2 kW heating step in every house. Duration
+  (median 41-120 min) and energy (0.28-0.82 kWh) vary widely between houses.
+- Timing routines differ by house: most start between 07:00 and 11:00,
+  House 10 at 19:00, House 8 at night (01:00-06:00), and Houses 5 and 9
+  mostly at weekends.
+
+**Commits.** `f02fafd` (EDA code, tables, figures), `345c28d` (RESULTS.md,
+DATA.md), plus this docs commit.
