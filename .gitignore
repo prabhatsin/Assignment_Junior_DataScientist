@@ -1,0 +1,21 @@
+# --- Data (never committed; re-created by src/download_data.py) ---
+data/
+*.7z
+data/**/*.csv
+
+# --- Python / environment ---
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# --- Assignment brief (private, not for the public repo) ---
+Flock_Energy_Data_Science_Take_Home_Assignment_junior_DS.pdf
+*.pdf
+
+# --- OS / editor ---
+.DS_Store
+.vscode/
+.idea/
+
+# NOTE: reports/figures/ is intentionally NOT ignored - figures are committed.
