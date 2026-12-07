@@ -29,22 +29,27 @@ pip install -r requirements.txt
 All scripts below are invoked with `.venv/bin/python` so they work even
 without activating the venv.
 
-### 3. Create the (git-ignored) data folders
+### 3. Create the (git-ignored) data folders and add the archives
 
 ```sh
 mkdir -p data/raw data/clean data/processed
 ```
 
+The two REFIT archives must be downloaded in a browser (the server returns
+HTTP 403 to scripts) and saved as `data/raw/REFIT_RAW_081116.7z` and
+`data/raw/CLEAN_REFIT_081116.7z`. URLs are in the README and the Phase 1
+section below. About 15 GB of free disk space is needed for extraction.
+
 ### 4. How to run each phase
 
 | Phase | What it does | Command |
 |---|---|---|
-| 1 | Download + extract REFIT raw and cleaned archives (see Phase 1 note on manual download) | `.venv/bin/python src/download_data.py` |
-| 1 | Measure date coverage + file layout | `.venv/bin/python src/data_coverage.py` |
+| 1 | Download readme + extract REFIT raw and cleaned archives (~6 min) | `.venv/bin/python src/download_data.py` |
+| 1 | Measure date coverage + file layout (~2.5 min) | `.venv/bin/python src/data_coverage.py` |
 | 2 | Inspect + clean raw House 1 (~1 min) | `.venv/bin/python src/clean_raw_house1.py` |
 | 3 | Washing-machine EDA, 8 houses (~1.5 min; first run also builds `data/processed/`) | `.venv/bin/python src/wm_eda.py` |
-| 4 | Disaggregation model + evaluation (~12 min, ~5 GB RAM) | `.venv/bin/python src/train_model.py` |
-| All | End-to-end run of all the above (creates `.venv` if missing; ~26 min) | `./run_all.sh` |
+| 4 | Disaggregation model + evaluation (~13-17 min on 4 cores, ~5 GB RAM) | `.venv/bin/python src/train_model.py` |
+| All | End-to-end run of all the above (creates `.venv` if missing; ~26 min measured) | `./run_all.sh` |
 
 ---
 
@@ -56,9 +61,11 @@ reproducible place for code, data and outputs.
 - `python3 -m venv .venv` gives an isolated interpreter; every command uses
   `.venv/bin/python`.
 - Installed only the packages used directly: pandas, numpy (data handling),
-  matplotlib (figures), scikit-learn (metrics / baselines), lightgbm (model),
+  matplotlib (figures), lightgbm (model), scikit-learn (required by
+  LightGBM's scikit-learn-style `LGBMRegressor`/`LGBMClassifier` interface),
   py7zr (extract `.7z` archives from Python), requests (downloads),
-  jupyter (optional notebooks).
+  jupyter (optional notebooks; no notebook is needed to run the
+  pipeline).
 - `requirements.txt` pins exactly those packages. It is hand-written, not
   produced by `pip freeze`, so it does not lock transitive dependencies.
 - `.gitignore` keeps data (`data/`, `*.7z`, CSVs), the venv, caches,
@@ -288,7 +295,7 @@ DATA.md), plus this docs commit.
 **Re-run** (requires Phase 3's `data/processed/` cache, or Phase 1 output):
 
 ```sh
-.venv/bin/python src/train_model.py    # ~12 min on 4 cores, ~5 GB RAM
+.venv/bin/python src/train_model.py    # ~13-17 min on 4 cores, ~5 GB RAM
 ```
 
 **Outputs.**

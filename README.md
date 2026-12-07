@@ -53,7 +53,7 @@ python3 -m venv .venv
 .venv/bin/python src/data_coverage.py     # ~2 min
 .venv/bin/python src/clean_raw_house1.py  # section 1, ~1 min
 .venv/bin/python src/wm_eda.py            # section 2, ~1.5 min
-.venv/bin/python src/train_model.py       # section 3, ~12 min
+.venv/bin/python src/train_model.py       # section 3, ~13-17 min
 ```
 
 Or run everything in one go (it also creates `.venv` if it is missing):
