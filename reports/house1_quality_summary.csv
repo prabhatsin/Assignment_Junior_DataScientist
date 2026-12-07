@@ -1,0 +1,52 @@
+metric,Part1,Part2,Cleaned_1min
+rows,4377877,4140886,
+first_timestamp,2013-10-09 14:06:17,2014-06-27 21:57:50,2013-10-09 13:06:00
+last_timestamp,2014-10-01 01:27:07,2015-07-10 11:56:32,2015-07-10 10:56:00
+unparsable_timestamps,0,0,
+max_|Time-Unix|_s,1.0,1.0,
+rows_backwards_in_time,1,0,
+duplicate_timestamps,1004404,14755,
+  of_which_identical_rows,884307,393,
+  of_which_conflicting_values,120097,14362,
+rows_sharing_a_timestamp,1833597,29510,
+median_interval_s,7.0,7.0,
+p99_interval_s,16.0,9.0,
+gaps_>1min,781,3604,
+gaps_>5min,380,72,
+gaps_>1h,14,19,
+gaps_>1day,3,10,
+hours_in_gaps_>5min,1279.9,888.7,
+aggregate_missing_%,0.0,4.56,
+appliances_missing_%(mean),0.0,13.67,
+negative_values,0,0,
+aggregate_<=0,12,0,
+aggregate_>23000W,26,51,
+aggregate_max_W,24000.0,29159.0,
+appliance_>4000W,3038,911,
+appliance_max_W,98301.0,98301.0,
+rows_any_appliance_>_aggregate,38832,11396,
+rows_sum_appliances_>_aggregate,52022,13327,
+  fridge_>4000W,662,184,
+  freezer_1_>4000W,18,22,
+  freezer_2_>4000W,38,80,
+  washer_dryer_>4000W,2014,71,
+  washing_machine_>4000W,156,65,
+  dishwasher_>4000W,24,12,
+  computer_>4000W,3,371,
+  television_site_>4000W,88,91,
+  electric_heater_>4000W,35,15,
+rows (1-min),,,920031
+part2_rows_dropped_overlap,,,945403
+rows_dropped_dst_ambiguous_or_nonexistent,,,2185
+rows_merged_by_dedup,,,1015931
+aggregate_values_set_nan,,,67
+appliance_values_set_nan,,,3228
+aggregate_minutes_filled,,,802
+appliance_minutes_filled,,,13328
+aggregate_missing_%_after,,,13.21
+outages_>5min,,,409
+outages_>1h,,,26
+outages_>1day,,,12
+outage_hours_total,,,2025.6
+longest_outage,,,41.6 days from 2014-01-24 01:57:00
+minutes_sum_appliances_>_aggregate_%,,,0.77
