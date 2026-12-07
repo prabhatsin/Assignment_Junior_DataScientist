@@ -143,3 +143,56 @@ All of `data/` is git-ignored.
 
 **Commits.** `50b8f43` (download script + readme notes), `7853a16` (docs),
 `19b450d` (coverage scan + measured coverage in DATA.md).
+
+---
+
+## Phase 2 - Raw House 1 inspection and cleaning (assignment section 1)
+
+**What and why.** `src/clean_raw_house1.py` inspects both raw House 1 files
+and turns them into one clean 1-min table. Each step was chosen from what the
+inspection found:
+- sort;
+- Part1/Part2 overlap rule;
+- UK local time → UTC;
+- de-duplicate (last non-missing value per second);
+- invalid values → NaN;
+- 1-min mean;
+- fill gaps ≤ 5 min;
+- flag longer outages.
+
+The rules and their justification are in `DATA.md` §2-3. The result was
+cross-checked against the official cleaned House 1, with correlation 0.998-0.999.
+
+**Files created/changed.** `src/clean_raw_house1.py`,
+`reports/house1_quality_summary.csv`,
+`reports/figures/house1_before_after_overview.png`,
+`reports/figures/house1_before_after_zoom.png`, `DATA.md` (§2-4),
+`INSTRUCTIONS.md`.
+
+**Re-run** (requires Phase 1 output):
+
+```sh
+.venv/bin/python src/clean_raw_house1.py    # ~1 min, ~3 GB RAM
+```
+
+**Outputs.**
+- `data/clean/house1_raw_cleaned_1min.csv` (git-ignored, 920,031 rows)
+- `reports/house1_quality_summary.csv`
+- `reports/figures/house1_before_after_*.png`
+
+**Key findings.**
+- Raw timestamps are **UK local time**. This shows in a backwards jump when
+  the clocks go back and a 1-h hole when they go forward. They are converted
+  to UTC, dropping the ambiguous clocks-back hour.
+- Part1 and Part2 overlap for 95 days, and Part2's clock is 5-7 min off on
+  ~1 day in 5, so Part1 is used for the overlap. Part1 repeats readings
+  heavily: 1.0 M duplicate timestamps, 0.88 M of them identical rows.
+- Appliance readings > 4 kW (3.9 k readings) are power-of-two glitch codes,
+  and the aggregate is capped at 24 kW. Both are set to NaN using physical
+  limits: a 13 A plug and a 100 A supply.
+- After cleaning, 13.2 % of minutes are aggregate outages (409 runs > 5 min,
+  including a 41.6-day gap in Jan-Mar 2014). The official cleaned data
+  appears 1 h off in summer 2015, which will be handled in Phase 3.
+
+**Commits.** `338f4c5` (pipeline, summary, figures), `e5f0710` (DATA.md),
+plus this docs commit.
