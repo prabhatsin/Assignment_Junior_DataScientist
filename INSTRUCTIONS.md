@@ -253,3 +253,68 @@ rm data/processed/house*_1min.csv                       # only to force a rebuil
 
 **Commits.** `f02fafd` (EDA code, tables, figures), `345c28d` (RESULTS.md,
 DATA.md), plus this docs commit.
+
+---
+
+## Phase 4 - Disaggregation model (assignment section 3)
+
+**What and why.**
+- **Goal:** estimate washing-machine power for each minute from the aggregate
+  alone.
+- **`src/features.py`** builds 55 window features of the aggregate, plus 3
+  optional time features. They are Seq2Point-style centred windows plus
+  one-sided "sustained load" windows, which capture the low-power tail after
+  a heating block.
+- **`src/train_model.py`:**
+  - splits **by household:** train 3, 5, 7, 9, 10; validation 2; test 8, 15;
+  - fits two baselines (always-off, hour-of-day profile);
+  - fits a LightGBM regressor and a two-part LightGBM model, each with and
+    without time features;
+  - chooses one on validation (lowest daily-energy error among models whose
+    F1 beats the baselines);
+  - reports every candidate on the test houses;
+  - draws the actual-vs-predicted, daily-energy and failure-case figures.
+- Seed 42 and deterministic LightGBM.
+- Papers used and the ideas adopted are in RESULTS.md §2.1.
+
+**Files created/changed.** `src/features.py`, `src/train_model.py`,
+`reports/model_validation.csv`, `reports/model_test_metrics.csv`,
+`reports/model_feature_importance.csv`,
+`reports/figures/model_actual_vs_predicted.png`,
+`reports/figures/model_daily_energy_scatter.png`,
+`reports/figures/model_failure_cases.png`, `RESULTS.md` (§2),
+`INSTRUCTIONS.md`.
+
+**Re-run** (requires Phase 3's `data/processed/` cache, or Phase 1 output):
+
+```sh
+.venv/bin/python src/train_model.py    # ~12 min on 4 cores, ~5 GB RAM
+```
+
+**Outputs.**
+- `reports/model_*.csv`
+- `reports/figures/model_*.png`
+- `data/processed/test_predictions.csv` (git-ignored)
+
+**Key findings.**
+- **Chosen model:** the regressor without time features. Time features did
+  not help on unseen houses, because routines differ by household.
+- **On test it beats both baselines on daily energy error:**
+  - House 8: 0.45 vs 0.68 kWh/day;
+  - House 15: 0.22 vs 0.38 kWh/day.
+- **On/off detection:** pooled F1 0.42, against 0.05 for the hour-of-day
+  profile. Always-off still wins pooled MAE (23.4 vs 26.2 W), because the
+  machine is off 95 % of the time.
+- **Works well in House 15:** F1 0.74, with 82 % of cycles found and 78 % of
+  predicted cycles real.
+- **Many false alarms in House 8:** 1,926 predicted cycles against 356 real
+  ones, because large unmetered heating loads look like a washing machine's
+  heating block.
+- **Heating power is under-estimated:** ~1-1.5 kW against 2.2 kW.
+- **Selection-rule change:** the first run selected on F1 alone (the
+  two-part model). It was changed to the daily-energy rule using validation
+  numbers only, but after test numbers had been seen. Both results are
+  reported.
+
+**Commits.** `986a9ad` (model code, metrics, figures), `f737e9d`
+(RESULTS.md §2), plus this docs commit.
