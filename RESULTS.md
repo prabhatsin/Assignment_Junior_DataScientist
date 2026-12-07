@@ -265,4 +265,293 @@ with the 20 W threshold (dashed) and the detected extent (shaded).
 - **What differs:** duration, energy and timing routines (morning vs evening
   vs night; weekday vs weekend).
 
-_Section 2 (disaggregation model) is added in Phase 4._
+---
+
+## 2. Disaggregation model
+
+Script: `src/train_model.py` (features in `src/features.py`). Tables:
+[`reports/model_validation.csv`](reports/model_validation.csv),
+[`reports/model_test_metrics.csv`](reports/model_test_metrics.csv),
+[`reports/model_feature_importance.csv`](reports/model_feature_importance.csv).
+
+**Task.** Estimate washing-machine power (W) for each minute from the
+household aggregate alone, at 1-minute resolution. Data: the 8 houses and
+full periods of §1.1, preprocessed as in §1.2. Only minutes where both the
+aggregate and the washing machine are present are used for training and
+evaluation.
+
+### 2.1 Research ideas adopted
+
+| Source | Idea used here |
+|---|---|
+| Zhang, C., Zhong, M., Wang, Z., Goddard, N. and Sutton, C. (2018). *Sequence-to-point learning with neural networks for non-intrusive load monitoring.* AAAI | Predict the appliance value at the **midpoint of a window** of aggregate readings, so each minute sees context before and after it. Here the window is summarised by hand-made features for a tree model rather than fed to a neural network. Also: test on **houses not seen in training**, and report MAE plus a total-energy error (SAE). |
+| Kelly, J. and Knottenbelt, W. (2015). *Neural NILM: Deep neural networks applied to energy disaggregation.* ACM BuildSys | Evaluate **on/off state** with precision / recall / F1 at a power threshold, alongside energy metrics. Also evaluate on unseen houses. |
+| Murray, D., Stankovic, L. and Stankovic, V. (2017). *An electrical load measurements dataset of United Kingdom households from a two-year longitudinal study.* Scientific Data 4, 160122 | The REFIT dataset description (households, sensors, sampling). |
+
+Everything else was implemented and evaluated here: the features, model,
+split, metrics and failure analysis.
+
+### 2.2 Split and leakage
+
+| Set | Houses | Use |
+|---|---|---|
+| Train | 3, 5, 7, 9, 10 | Fit the models (3.57 M minutes) |
+| Validation | 2 | Early stopping, on/off cut-off τ, feature-set and model choice (0.66 M minutes) |
+| Test | 8, 15 | Final evaluation only (0.71 M + 0.70 M minutes) |
+
+The split was fixed before any model was trained.
+- **Test houses:** 8 and 15 have good data and contrasting routines. House 8
+  washes at night and has the highest heating peak; House 15 mixes short and
+  long programmes.
+- **Validation house:** House 2 is an ordinary morning user.
+
+**How this avoids leakage:**
+- **Overlapping windows stay within one house.** Every feature at minute *t*
+  uses aggregate readings up to 2 hours (one-sided windows) or 12 hours (the
+  daily baseline) either side of *t*, so neighbouring minutes share almost
+  all their inputs. A random minute-level split would put near-identical rows
+  in both train and test and overstate accuracy. Splitting **by household**
+  means no test house contributes a single reading to training, so there is
+  no shared window, no shared appliance and no shared routine.
+- **The test houses were not used for any choice:** not for thresholds, not
+  for early stopping, not for model selection.
+- **The baseline's hour-of-day profile** is computed on training houses only.
+- **The cycle thresholds** (§1.4) were set on pooled data that included the
+  test houses. They define the target event and are not fitted model
+  parameters, so they cannot leak the test answers. They are still a mild
+  form of tuning: re-deriving them on the training houses alone would remove
+  even this.
+
+Using future context (windows centred on *t*) suits **offline**
+disaggregation, such as monthly bills or reports. A real-time version would
+need backward-only windows.
+
+### 2.3 Models
+
+- **Baseline 1, always-off:** predicts 0 W. This is the floor any model must
+  beat. Because the machine is off ~95 % of the time, it is hard to beat on MAE.
+- **Baseline 2, hour-of-day profile:** the mean washing-machine power for
+  each UK-local hour, from the training houses. This is what a utility could
+  do with no disaggregation at all.
+- **LightGBM regressor:** squared-error loss on washing-machine power,
+  predictions clipped at 0. The settings are fixed:
+  - learning rate 0.05, 63 leaves, ≥ 100 samples per leaf;
+  - 50 % row / 80 % column subsampling;
+  - seed 42, deterministic mode;
+  - early stopping on the validation house's MAE, up to 600 rounds.
+- **Two-part LightGBM:** a classifier for P(on) at 20 W, plus a regressor
+  trained only on "on" minutes. The output is the regressor's value when
+  P(on) > τ, and 0 otherwise. τ is chosen on validation to maximise F1.
+- **Features (55, plus 3 optional time features).** All come from the
+  aggregate only:
+  - **Point values:** the value at *t*, lags and leads of 1-30 min, and
+    backward/forward differences.
+  - **Centred windows** of 5-121 min: mean, std, max, min, height above the
+    window minimum, and a count of steps larger than 1 kW.
+  - **Daily context:** height above the 24-h minimum (the base load).
+  - **Sustained load:** the minimum above-base power over 10 min, which is
+    high for a heater but not for a kettle. Its maximum over the past and next
+    30/60/120 min, plus mean above-base power over the past and next
+    60/120 min, capture "a heater ran recently / will run soon". That is what
+    identifies the low-power tail of a cycle.
+  - **Optional time features:** sin/cos of local hour, and weekend.
+
+**Development notes** (all on validation House 2):
+- The first regressor, with centred features only, reached F1 0.29. On its
+  own training houses it already struggled with the low-power tail (F1 at
+  20 W of 0.34-0.57), which motivated the one-sided "sustained load"
+  features: validation F1 rose to 0.33-0.34.
+- Huber and L1 losses were also tried. They predict near-zero more often,
+  giving lower MAE (19-20 W) but worse F1 (0.15-0.27) and much worse total
+  energy (SAE 0.8). Squared-error loss was kept.
+
+### 2.4 Validation results and model choice (House 2)
+
+| Model | MAE (W) | SAE | Daily energy MAE (kWh/day) | Precision | Recall | F1 | Cycles predicted (actual 338) |
+|---|---|---|---|---|---|---|---|
+| Always-off | **18.3** | 1.00 | 0.413 | - | 0 | 0 | 0 |
+| Hour-of-day profile | 42.3 | 0.52 | 0.435 | 0.07 | 0.96 | 0.14 | 645 |
+| Regressor, with time | 25.0 | 0.29 | 0.354 | 0.25 | 0.48 | 0.33 | 1,186 |
+| Two-part, with time (τ 0.06) | 55.0 | 2.16 | 0.917 | 0.24 | 0.57 | 0.34 | 1,269 |
+| **Regressor, no time** | 25.1 | **0.25** | **0.343** | 0.25 | 0.49 | 0.33 | 1,198 |
+| Two-part, no time (τ 0.08) | 48.3 | 1.68 | 0.747 | 0.26 | 0.51 | **0.35** | 1,117 |
+
+**Selection rule:** among the learned models whose validation F1 beats both
+baselines, choose the one with the **lowest validation daily-energy error**.
+→ **Regressor without time features.**
+
+How this rule came about:
+- The first run selected on validation F1 alone. That picked the two-part
+  model, whose F1 lead is just 0.01 while its validation energy errors are
+  2-8× worse (daily energy 2.2-2.6×, SAE 6.8-7.6×).
+- Its classifier early-stopped after ~35 rounds and is under-confident (τ
+  ends up at 0.06-0.08), so it over-predicts.
+- The rule was changed to the one above, **using validation numbers only**.
+- In fairness, the change was made *after* the first run's test numbers had
+  been printed. To keep this transparent, **every candidate's test result is
+  reported below**, including the originally selected model.
+
+Time features did not help on an unseen house (F1 0.33 either way). This is
+consistent with §1.5: each household's routine is different, so routines
+learned on training houses do not transfer.
+
+### 2.5 Test results (unseen Houses 8 and 15)
+
+| House | Model | MAE (W) | SAE | Daily energy MAE (kWh/day) | Precision | Recall | F1 | Cycles predicted / actual | Cycle recall | Cycle precision |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 8 | Always-off | **29.5** | 1.00 | 0.681 | - | 0 | 0 | 0 / 356 | 0 | - |
+| 8 | Hour-of-day profile | 55.6 | 0.06 | 0.621 | 0.02 | 0.39 | 0.04 | 597 / 356 | 0.45 | 0.25 |
+| 8 | **Regressor, no time (chosen)** | 41.4 | 0.05 | **0.446** | 0.20 | 0.92 | 0.33 | 1,926 / 356 | 1.00 | 0.18 |
+| 8 | *Two-part, no time (first-run choice)* | 69.2 | 1.43 | 1.001 | 0.26 | 0.97 | 0.41 | 1,649 / 356 | 1.00 | 0.21 |
+| 15 | Always-off | 17.1 | 1.00 | 0.379 | - | 0 | 0 | 0 / 243 | 0 | - |
+| 15 | Hour-of-day profile | 43.1 | 0.62 | 0.580 | 0.04 | 0.79 | 0.07 | 598 / 243 | 0.87 | 0.26 |
+| 15 | **Regressor, no time (chosen)** | **10.9** | 0.53 | 0.216 | 0.75 | 0.74 | 0.74 | 256 / 243 | 0.82 | 0.78 |
+| 15 | *Two-part, no time (first-run choice)* | 8.8 | 0.15 | 0.116 | 0.75 | 0.79 | 0.77 | 256 / 243 | 0.82 | 0.83 |
+| 8+15 | Always-off | **23.4** | 1.00 | | - | 0 | 0 | | | |
+| 8+15 | Hour-of-day profile | 49.4 | **0.19** | | 0.03 | 0.57 | 0.05 | | | |
+| 8+15 | **Regressor, no time (chosen)** | 26.2 | 0.23 | | 0.28 | 0.84 | 0.42 | | | |
+| 8+15 | *Two-part, no time (first-run choice)* | 39.1 | 0.86 | | 0.35 | 0.88 | 0.51 | | | |
+
+The models with time features are in `reports/model_test_metrics.csv`. They
+behave very similarly.
+
+**Why each metric is useful:**
+- **MAE (W), minute by minute.** Shows whether the power curve is right. It
+  is dominated by the ~95 % of minutes when the machine is off, so it
+  rewards always predicting 0. That is why always-off is hard to beat on MAE
+  even though it is useless.
+- **SAE = |predicted total − actual total| / actual total.** Measures the
+  question a bill or report asks: how much energy did the washing machine
+  use? It lets over- and under-estimates cancel over the whole period, so a
+  model can score well while being wrong on individual days.
+- **Daily energy MAE (kWh/day).** A per-day energy error that does not cancel
+  across days. Closest to customer-facing use such as "your washing machine
+  used X kWh yesterday", and therefore the selection metric.
+- **Precision / recall / F1 of on/off at 20 W** (the Phase 3 threshold).
+  Measures whether the model knows *when* the machine runs, independent of
+  power level:
+  - precision: how many predicted "on" minutes were real;
+  - recall: how many real "on" minutes were found.
+  - This is what timing insights (time-of-use advice) depend on.
+- **Cycle recall / precision.** Apply the Phase 3 cycle rule to the predicted
+  series and check overlap with true cycles. This is closest to "how many
+  washes did you run".
+
+**Interpretation:**
+- **House 15: the model works.**
+  - It finds 82 % of cycles, and 78 % of predicted cycles are real.
+  - Minute-level F1 is 0.74.
+  - MAE is 10.9 W, against 17.1 W for always-off.
+  - The daily energy error is 0.22 kWh/day, against an average actual use of
+    ~0.41 kWh/day.
+  - It under-estimates total energy by about half (SAE 0.53), mostly because
+    it predicts heating blocks at 1-1.5 kW instead of 2.2 kW.
+- **House 8: the model finds every wash but raises many false alarms.**
+  - Recall is 0.92 by minute and 1.00 by cycle.
+  - But it predicts 1,926 cycles against 356, and only 18 % of predicted
+    cycles are real.
+  - The total energy happens to come out right (SAE 0.05), because false
+    alarms cancel under-estimated heating. The daily error (0.45 kWh/day)
+    exposes this.
+  - It is still the best of the three on daily energy.
+- **Baselines:**
+  - The hour-of-day profile has a decent SAE (0.06-0.62). Its pooled SAE of
+    0.19 is lucky: it predicts average usage, not real usage. It knows nothing
+    about individual days (F1 ≤ 0.07, daily error worse than always-off in
+    House 15).
+  - Always-off wins MAE but carries no information.
+- **The first-run choice** (two-part) would have been better on House 15 and
+  much worse on House 8. That matches its validation behaviour: higher recall,
+  more energy predicted.
+
+![Actual vs predicted](reports/figures/model_actual_vs_predicted.png)
+
+*Three days on each test house* (the 3 complete days with the most
+washing-machine use), showing the aggregate input, actual washing-machine
+power, the model and the profile baseline.
+- **Timing is right:** in both houses the model fires at every true cycle.
+- **Heating is too low:** the 2.2-2.4 kW block is predicted at ~1-1.5 kW.
+  This is regression to the mean, the cost of squared-error loss when the
+  model is uncertain.
+- **The low-power tail** is caught only partly.
+- **House 8 false alarm:** on Wednesday ~06:00 the model predicts a 1.8 kW
+  spike that is really a ~4 kW load from another appliance.
+- **The profile baseline** is a flat ~50 W smear and identifies nothing.
+
+![Daily energy](reports/figures/model_daily_energy_scatter.png)
+
+*Predicted vs actual washing-machine energy per day*, test days with
+≥ 90 % data; the diagonal is perfect.
+- **Days with washing** follow the diagonal but are compressed: heavy days
+  (> 1.5 kWh) are under-estimated.
+- **House 8 days with no washing** (the vertical column at 0) get up to
+  1.3 kWh of false energy.
+- **Usable for:** estimates of monthly or average washing-machine energy for
+  a household, with a wide error band.
+- **Not usable for:** accurate per-day figures.
+
+### 2.6 Failure cases
+
+![Failure cases](reports/figures/model_failure_cases.png)
+
+The script picks both cases automatically from the test houses: the
+predicted cycle with the most energy while the machine was really off, and
+the true cycle with the most energy missed.
+
+1. **False alarm (House 8, Tue 18 Nov 2014, ~05:00-05:45 local).**
+   - A different appliance draws a steady ~4 kW for 45 minutes. The model
+     reads the sustained high load as a heating block and predicts ~1 kW of
+     washing.
+   - House 8's separate washer-dryer channel reads 0 W at that time, so it is
+     another unmetered heating load. Possible causes include an immersion
+     heater, an electric shower or an oven. House 8 is a heavy user of such
+     loads in the early morning.
+   - **Lesson:** any appliance with a resistive heater (dishwasher, tumble
+     dryer, oven, immersion heater) can look like a washing machine in the
+     aggregate. The model has no way to tell them apart from power alone.
+2. **Missed cycle (House 8, Thu 17 Apr 2014, ~05:50-08:00 local).**
+   - The washing machine's 2.2 kW heating starts on top of an existing
+     ~3.2 kW load, while an 18 kW spike happens at the same time.
+   - The washing machine's step is small next to the background, so the
+     model predicts only ~0.5 kW.
+   - The second heating block at 07:30 is clearly visible but still predicted
+     at ~0.5-1 kW, the same hedging as above.
+   - **Lesson:** overlapping loads mask the signature, and the model
+     under-predicts power whenever it is unsure.
+
+**Other situations where the model is likely to struggle:**
+- **Homes with an electric shower, immersion heater or night-storage
+  heating,** like House 8, produce many 2-10 kW blocks.
+- **Low-temperature or eco washes** have little or no heating block. Only the
+  50-300 W tumble remains, which is hard to separate from lighting or IT
+  loads. Short cycles in House 5 are an example.
+- **Washer-dryers,** like House 5's long runs, have a drying phase of hours at
+  a few hundred watts.
+- **Long outages:** windows that touch missing data lose context.
+
+### 2.7 Summary and next steps
+
+- **On unseen houses,** a LightGBM regressor on window features of the
+  aggregate:
+  - beats both baselines on daily energy error in both test houses (0.45 vs
+    0.68, and 0.22 vs 0.38 kWh/day);
+  - detects washing-machine timing far better than an hour-of-day profile
+    (pooled F1 0.42 vs 0.05).
+- **It does not beat always-off on pooled MAE.** That is expected for a load
+  that is off 95 % of the time.
+- **It is reliable in a house with few other heating loads** (House 15) and
+  produces many false alarms in a house with large night-time heating loads
+  (House 8).
+- **What I would do next, in order of expected value:**
+  1. **Use more training houses.** All 19 houses with a washing machine are
+     available, which should reduce the house-to-house gap. Evaluate with
+     leave-one-house-out to get an error bar instead of two test points.
+  2. **Add signature features for the heating block:** the plateau's length
+     and flatness, and whether it is followed by a 50-300 W tail. These would
+     separate a washing machine from a 45-minute shower or oven.
+  3. **Fix the under-estimated heating power,** for example by having the
+     two-part model's regressor predict power when on with the classifier
+     trained for longer (not early-stopped on one house), or by using a loss
+     that does not shrink peaks.
+  4. **Try a small Seq2Point CNN** on the same split for comparison.
+
