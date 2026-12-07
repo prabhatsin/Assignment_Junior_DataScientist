@@ -1,0 +1,7 @@
+model,MAE_W,SAE,daily_energy_MAE_kWh,precision,recall,F1,cycles_actual,cycles_predicted,cycle_recall,cycle_precision,rounds,tau
+always-off,18.29,1.0,0.413,0.0,0.0,0.0,338,0,0.0,,,
+hour-of-day profile,42.28,0.519,0.435,0.073,0.961,0.135,338,645,0.979,0.411,,
+regressor (with time),24.98,0.285,0.354,0.245,0.483,0.325,338,1186,0.84,0.319,174,
+two-part (with time),55.0,2.16,0.917,0.24,0.572,0.339,338,1269,0.864,0.304,36/560,0.06
+regressor (no time),25.06,0.246,0.343,0.25,0.493,0.332,338,1198,0.855,0.321,260,
+two-part (no time),48.31,1.678,0.747,0.26,0.514,0.345,338,1117,0.811,0.315,35/403,0.08
