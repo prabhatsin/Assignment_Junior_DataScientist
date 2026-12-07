@@ -302,10 +302,14 @@ cleaned 1-min series (blue).*
   lost (2013-10-27 and 2014-10-26, 01:00-02:00). In Part1 the two copies
   could be separated by file order, but this was not worth the complexity.
   Part2 does not even contain a second copy of that hour.
-- **Official cleaned data and summer 2015.** It looks 1 h ahead in summer 2015
-  (Apr - Oct, BST) relative to the raw data converted to UTC. For the
-  washing-machine EDA (Phase 3) this shifts hour-of-day patterns by an hour
-  in summer 2015. This will be checked and handled consistently in Phase 3.
+- **Official cleaned data: summer 2015 and forward-filled outages.**
+  Phase 3 confirmed two issues with the cleaned set and handled both
+  (RESULTS.md §1.2):
+  - It is still UK local time from 2015-03-29 onwards: all 19 houses have a
+    1-h hole at the 2015 clocks-forward change. Timestamps are moved back 1 h.
+  - Its forward-filling turns sensor drop-outs into flat lines lasting up to
+    21 days. Values repeated to the watt for ≥ 10 min are set to missing,
+    which affects 1-15 % of minutes per house.
 - **Appliance channels may not hold the stated appliance.** On some days the
   "fridge" channel draws 1-2 kW for minutes at a time, which a fridge cannot
   do. The readme warns that occupants may have moved the monitors. This was
