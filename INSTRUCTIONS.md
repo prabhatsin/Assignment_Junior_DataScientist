@@ -39,7 +39,8 @@ mkdir -p data/raw data/clean data/processed
 
 | Phase | What it does | Command |
 |---|---|---|
-| 1 | Download + extract REFIT raw and cleaned archives | `.venv/bin/python src/download_data.py` _(added in Phase 1)_ |
+| 1 | Download + extract REFIT raw and cleaned archives (see Phase 1 note on manual download) | `.venv/bin/python src/download_data.py` |
+| 1 | Measure date coverage + file layout | `.venv/bin/python src/data_coverage.py` |
 | 2 | Inspect + clean raw House 1 | `.venv/bin/python src/clean_raw_house1.py` _(added in Phase 2)_ |
 | 3 | Washing-machine EDA | _added in Phase 3_ |
 | 4 | Disaggregation model + evaluation | _added in Phase 4_ |
@@ -83,40 +84,62 @@ reproducible place for code, data and outputs.
 
 ---
 
-## Phase 1 - Data acquisition (in progress)
+## Phase 1 - Data acquisition
 
-**What and why.** `src/download_data.py` fetches the three files listed in the
-assignment brief into `data/raw/` and extracts the two `.7z` archives with
-py7zr, falling back to the `7z` CLI if py7zr cannot handle the compression.
-It is idempotent: it skips files that already exist and archives that are
-already extracted. Facts from the cleaned-data readme (houses, channels,
-units, sampling, washing-machine channels) are recorded in `DATA.md` section 1.
+**What and why.**
+- `src/download_data.py` fetches the three files listed in the assignment
+  brief into `data/raw/` and extracts the two `.7z` archives with py7zr,
+  falling back to the `7z` CLI if needed (it was not needed: py7zr extracted
+  both in 5.5 min).
+- It is idempotent: it skips files already present and archives already
+  extracted.
+- `src/data_coverage.py` scans every extracted csv, reading only the Unix
+  timestamp column in chunks, to measure row counts, first/last timestamps
+  and out-of-order rows, and to record each header. This gives date coverage
+  from the data rather than from the readme.
+- Readme facts and measured findings are in `DATA.md` section 1.
 
-**Blocker.** The two archive URLs return **HTTP 403** to scripted requests
-(the readme URL works). The script does not try to get around this. Instead
-it prints the URL and the expected file name. Download each archive in a web
-browser, save it to `data/raw/` under that name, then re-run the script and
-it will only extract.
+**Manual download step.** The two archive URLs return **HTTP 403** to
+scripted requests (the readme URL works). The script does not try to get
+around this; it prints the URL and the expected file name.
+1. Download each archive in a web browser.
+2. Save it to `data/raw/` under exactly that name:
+   - `data/raw/REFIT_RAW_081116.7z` (698 MB)
+   - `data/raw/CLEAN_REFIT_081116.7z` (514 MB)
+3. Re-run the script; it will only extract.
 
-**Files created/changed.** `src/download_data.py`, `DATA.md`, `INSTRUCTIONS.md`.
+Extraction needs about 15 GB of free disk space.
+
+**Files created/changed.** `src/download_data.py`, `src/data_coverage.py`,
+`reports/data_coverage.csv`, `DATA.md`, `INSTRUCTIONS.md`.
 
 **Re-run.**
 
 ```sh
-.venv/bin/python src/download_data.py
+.venv/bin/python src/download_data.py    # download (readme) + extract (~6 min)
+.venv/bin/python src/data_coverage.py    # coverage table (~2 min)
 ```
 
-**Outputs.** `data/raw/CLEAN_READ_ME_081116.txt`,
-`data/raw/REFIT_RAW_081116.7z` -> `data/raw/refit_raw/`,
-`data/raw/CLEAN_REFIT_081116.7z` -> `data/raw/refit_clean/` (all git-ignored).
+**Outputs.**
+- `data/raw/CLEAN_READ_ME_081116.txt`
+- `data/raw/refit_raw/` (40 csv, 8.3 GB)
+- `data/raw/refit_clean/` (20 csv, 6.9 GB)
+- `reports/data_coverage.csv` (committed; small)
 
-**Key findings (from the readme; to be checked against the data).**
-- 20 houses (1-21, no 14); aggregate + 9 appliance monitors; active power in
-  W, nominally 8 s, logged only on load change and not synchronised.
-- 19/20 houses list a washing-machine channel (not House 12); House 4 has two.
-- Cleaned set: DST-corrected, NaNs forward-filled, IAM spikes > 4000 W set to 0,
-  `Issues` = 1 when the sum of appliances > aggregate.
-- Readme says "2013 - 2014", but 2015 change dates appear, so coverage will
-  be measured from the files.
+All of `data/` is git-ignored.
 
-**Commits.** `50b8f43` (download script + DATA.md readme notes).
+**Key findings.**
+- 20 houses (1-21, no 14), each with an aggregate plus 9 appliance channels,
+  active power in W. Logged roughly every 6-8 s, but only on load change and
+  not synchronised. 19/20 houses list a washing-machine channel (not House 12);
+  House 4 has two.
+- Coverage runs from Sep 2013 - Mar 2014 (start, varies by house) to
+  May - Jul 2015, not "2013 - 2014" as the readme says.
+- Raw data is split into Part1 and Part2, which **overlap by ~95 days**
+  (2014-06-27 to ~2014-10-01). Raw files have no `Issues` column.
+- Raw Part1 timestamps are **1 h ahead** of the cleaned set for houses
+  starting in British Summer Time (Houses 1-5, 11), consistent with the
+  cleaned set's DST correction. Raw Part1 also has a few out-of-order rows.
+
+**Commits.** `50b8f43` (download script + readme notes), `7853a16` (docs),
+`19b450d` (coverage scan + measured coverage in DATA.md).
