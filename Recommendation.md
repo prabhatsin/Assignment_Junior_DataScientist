@@ -15,6 +15,10 @@ minute by minute. On two homes it had never seen:
   - errors of 0.22 and 0.45 kWh/day;
   - against 0.38-0.68 kWh/day for "assume it's off";
   - and 0.58-0.62 kWh/day for an average hourly usage profile.
+- **A wider check agrees.** Each of the 8 homes was predicted by a model
+  trained on the other 7. The model had the lowest daily-energy error in all
+  8, about 40 % below the simple alternatives on average. In 7 of the 8 it
+  also reported 2-6× more washes than really happened.
 - **It under-estimates heavy days,** and in homes with other large heating
   loads it reports washes that did not happen.
 
@@ -74,8 +78,8 @@ homes to *nudge* or *control*.
 - **Household differences.**
   - Routines differ (morning, evening, night, weekends), and so do cycle
     length (41-120 min) and energy (0.3-0.8 kWh).
-  - Accuracy varied strongly between the two test homes. Two test homes is
-    a very small evidence base.
+  - Accuracy varies strongly between homes: on/off F1 ranged from 0.31 to
+    0.76 across 8 held-out homes. Eight homes is still a small evidence base.
 - **UK → India.** These are 20 UK homes. Indian homes differ:
   - many washing machines have no internal heater, especially top-loaders
     and semi-automatics, which removes the clearest signature;

@@ -544,8 +544,8 @@ the true cycle with the most energy missed.
   (House 8).
 - **What I would do next, in order of expected value:**
   1. **Use more training houses.** All 19 houses with a washing machine are
-     available, which should reduce the house-to-house gap. Evaluate with
-     leave-one-house-out to get an error bar instead of two test points.
+     available, which should reduce the house-to-house gap. (The
+     leave-one-house-out error bar over the 8 houses is now done; see §2.8.)
   2. **Add signature features for the heating block:** the plateau's length
      and flatness, and whether it is followed by a 50-300 W tail. These would
      separate a washing machine from a 45-minute shower or oven.
@@ -554,4 +554,75 @@ the true cycle with the most energy missed.
      trained for longer (not early-stopped on one house), or by using a loss
      that does not shrink peaks.
   4. **Try a small Seq2Point CNN** on the same split for comparison.
+
+### 2.8 Leave-one-house-out check (8 folds)
+
+The test in §2.5 rests on two houses. To see how much the result depends on
+which house is held out, `src/evaluate_loho.py` holds out each of the 8
+houses in turn and trains the chosen model (regressor, no time features) on
+the other 7.
+
+**Leakage controls:**
+- **Fixed number of rounds:** 260, the number already chosen on validation
+  House 2 in §2.4. No fold uses its held-out house for early stopping or any
+  other choice.
+- **Baseline profile:** recomputed from the 7 training houses of each fold.
+- **Caveat:** the model type, feature set and round count were chosen on
+  House 2, so House 2's own fold is slightly optimistic. All other folds are
+  clean.
+
+Full tables: [`reports/loho_metrics.csv`](reports/loho_metrics.csv) (per
+house), [`reports/loho_summary.csv`](reports/loho_summary.csv) (across
+houses).
+
+![Leave-one-house-out](reports/figures/loho_per_house.png)
+
+| Held-out house | Daily energy error, model (kWh/day) | always-off | hour profile | F1 model | MAE model / always-off (W) | Cycles predicted / actual |
+|---|---|---|---|---|---|---|
+| 2 | **0.335** | 0.413 | 0.427 | 0.36 | 26.1 / 18.3 | 1,293 / 338 |
+| 3 | **0.359** | 0.550 | 0.484 | 0.43 | 42.3 / 28.4 | 1,664 / 551 |
+| 5 | **0.361** | 0.451 | 0.565 | 0.31 | 29.2 / 20.6 | 1,425 / 639 |
+| 7 | **0.284** | 0.880 | 0.512 | 0.55 | 38.0 / 38.1 | 2,102 / 857 |
+| 8 | **0.457** | 0.681 | 0.618 | 0.32 | 42.0 / 29.5 | 2,133 / 356 |
+| 9 | **0.350** | 0.363 | 0.567 | 0.33 | 26.9 / 15.9 | 1,379 / 247 |
+| 10 | **0.324** | 0.768 | 0.518 | 0.58 | 37.5 / 35.6 | 1,955 / 612 |
+| 15 | **0.179** | 0.379 | 0.569 | 0.76 | 9.7 / 17.1 | 257 / 243 |
+| **Mean (range)** | **0.331 (0.18-0.46)** | 0.561 | 0.532 | **0.45 (0.31-0.76)** | 31.5 / 25.4 | |
+
+Summary across the 8 held-out houses, model vs always-off / hour-of-day
+profile (mean):
+
+| Metric | Model | Always-off | Hour profile |
+|---|---|---|---|
+| Daily energy error (kWh/day) | **0.331** | 0.561 | 0.532 |
+| SAE (total energy) | **0.23** | 1.00 | 0.37 |
+| On/off F1 | **0.45** | 0 | 0.12 |
+| Cycle recall | **0.93** | 0 | 0.89 |
+| Cycle precision | **0.34** | - | 0.27 |
+| MAE (W) | 31.5 | **25.4** | 47.4 |
+
+**What this adds to §2.5:**
+- **The daily-energy result holds in every house.** The model has the lowest
+  daily-energy error in **8 out of 8** held-out houses, against both
+  baselines. The margin is large in heavy-use houses (House 7: 0.28 vs
+  0.88 kWh/day) and almost zero in the lightest user (House 9: 0.35 vs 0.36).
+- **The two test houses were not unusually easy or hard.**
+  - House 15 is the best of the 8 held-out houses (F1 0.76).
+  - House 8 is the worst on daily energy (0.46), as seen before.
+  - The typical house sits in between: F1 0.31-0.58, median 0.39.
+- **False alarms are the general weakness, not a House 8 quirk.**
+  - In 7 of 8 houses the model predicts 2-6× more cycles than actually
+    happened (cycle precision 0.17-0.39).
+  - It still finds 78-100 % of the real cycles.
+  - House 15 is the exception (257 predicted against 243 actual).
+  - This confirms §2.6: other heating loads in most homes look like a
+    washing machine to this model.
+- **Minute-level MAE stays worse than always-off** in 6 of 8 houses. It ties
+  in House 7 and wins only in House 15. This is the same trade-off as before:
+  the model spends error on false alarms to catch real use.
+- **Bottom line:** with 8 held-out houses, the honest claim is that the model
+  cuts the daily washing-machine energy error of the simple baselines by
+  **about 40 %** (0.33 against 0.53-0.56 kWh/day on average) and detects when
+  washes happen. It is not yet good enough to count individual washes,
+  because it raises too many false alarms.
 

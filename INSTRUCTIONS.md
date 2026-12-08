@@ -49,7 +49,8 @@ section below. About 15 GB of free disk space is needed for extraction.
 | 2 | Inspect + clean raw House 1 (~1 min) | `.venv/bin/python src/clean_raw_house1.py` |
 | 3 | Washing-machine EDA, 8 houses (~1.5 min; first run also builds `data/processed/`) | `.venv/bin/python src/wm_eda.py` |
 | 4 | Disaggregation model + evaluation (~13-17 min on 4 cores, ~5 GB RAM) | `.venv/bin/python src/train_model.py` |
-| All | End-to-end run of all the above (creates `.venv` if missing; ~26 min measured) | `./run_all.sh` |
+| 7 | Leave-one-house-out check of the chosen model, 8 folds (~24 min) | `.venv/bin/python src/evaluate_loho.py` |
+| All | End-to-end run of all the above (creates `.venv` if missing; ~26 min measured for Phases 1-4, ~50 min with Phase 7) | `./run_all.sh` |
 
 ---
 

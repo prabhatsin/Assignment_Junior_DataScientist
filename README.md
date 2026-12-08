@@ -25,6 +25,7 @@ pipeline that:
 | Raw House 1 inspection + cleaning | `src/clean_raw_house1.py` | `data/clean/house1_raw_cleaned_1min.csv`, `reports/house1_quality_summary.csv`, before/after figures |
 | Washing-machine EDA (8 houses) | `src/wm_eda.py` (+ `src/refit.py`) | `data/processed/house{N}_1min.csv`, `reports/wm_*.csv`, 4 figures |
 | Disaggregation model | `src/train_model.py` (+ `src/features.py`) | `reports/model_*.csv`, 3 figures |
+| Leave-one-house-out check (8 folds) | `src/evaluate_loho.py` | `reports/loho_*.csv`, 1 figure |
 
 All figures are in [`reports/figures/`](reports/figures/).
 
@@ -54,12 +55,13 @@ python3 -m venv .venv
 .venv/bin/python src/clean_raw_house1.py  # section 1, ~1 min
 .venv/bin/python src/wm_eda.py            # section 2, ~1.5 min
 .venv/bin/python src/train_model.py       # section 3, ~13-17 min
+.venv/bin/python src/evaluate_loho.py     # leave-one-house-out check, ~24 min
 ```
 
 Or run everything in one go (it also creates `.venv` if it is missing):
 
 ```sh
-./run_all.sh      # ~26 min end to end on 4 cores
+./run_all.sh      # ~50 min end to end on 4 cores
 ```
 
 Each step is explained in [INSTRUCTIONS.md](INSTRUCTIONS.md).
@@ -163,14 +165,25 @@ distributions.
 - Always-off still wins minute-level MAE, because the machine is off 95 % of
   the time.
 
+**Leave-one-house-out check** (RESULTS.md §2.8): each of the 8 houses is
+held out in turn, and the model is trained on the other 7.
+- **Daily energy:** the model has the lowest daily energy error in **8/8**
+  houses. Mean 0.33 kWh/day, against 0.56 for always-off and 0.53 for the
+  hour profile, about 40 % lower.
+- **On/off detection:** mean F1 0.45 (range 0.31-0.76).
+- **Main weakness:** in 7 of 8 houses it predicts 2-6× more washes than
+  actually happened.
+
 ## Trade-offs
 
 - **Gradient-boosted trees on hand-made window features, not a neural
   network.** Fast on 4 CPU cores, easy to inspect and good enough to compare
   against baselines. A Seq2Point CNN might learn better signatures but is
   harder to train and validate in the time available.
-- **One train/validation/test split, not leave-one-house-out.** Simpler and
-  cheaper, but the test result rests on two houses.
+- **One train/validation/test split for model choice.** Simpler and cheaper.
+  A leave-one-house-out check over the 8 houses was added afterwards, so the
+  result does not rest on two test houses only. The model choice itself was
+  still made on one validation house.
 - **8 of 19 available houses.** This kept run times short; more training
   houses would probably help most.
 - **Squared-error loss.** Best energy totals and F1 on validation, but it
@@ -204,8 +217,8 @@ running in the terminal), working phase by phase under my direction.
 
 ## Possible improvements
 
-1. **Train on all 19 houses with a washing machine** and evaluate with
-   leave-one-house-out, to get an error range instead of two test points.
+1. **Train on all 19 houses with a washing machine,** and repeat the
+   leave-one-house-out check (done for the 8 houses) on all of them.
 2. **Add features describing the heating block:** its length, flatness and
    the low-power tail that follows. These would separate a washing machine
    from showers and ovens, the main source of false alarms.
