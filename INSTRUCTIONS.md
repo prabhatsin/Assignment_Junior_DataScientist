@@ -432,3 +432,53 @@ argument names only), `README.md`, `INSTRUCTIONS.md`.
 **Commits.** `85708e4` (run_all.sh), `d6a4f11` (LightGBM argument fix),
 `83e5421` (README reproducibility note), `319568c` (final docs pass), plus this
 docs commit.
+
+---
+
+## Phase 7 - Leave-one-house-out check (optional extra)
+
+**What and why.**
+- **The gap:** the Phase 4 test result rests on two houses (8 and 15).
+- **What the script does:** `src/evaluate_loho.py` holds out each of the 8
+  houses in turn and trains the chosen model (LightGBM regressor, no time
+  features) on the other 7. It compares the model with the two baselines on
+  the same metrics as Phase 4.
+- **Leakage controls:**
+  - boosting rounds are fixed at 260, the value chosen on validation House 2
+    in Phase 4, so no fold uses its held-out house for any choice;
+  - the hour-of-day profile is recomputed from each fold's training houses.
+- `run_all.sh` now runs this step after Phase 4.
+- A Seq2Point CNN comparison was considered but not done. It needs PyTorch
+  and hours of CPU training, and the assignment does not assess model
+  complexity. It stays under "Possible improvements".
+
+**Files created/changed.** `src/evaluate_loho.py`, `run_all.sh`,
+`reports/loho_metrics.csv`, `reports/loho_summary.csv`,
+`reports/figures/loho_per_house.png`, `RESULTS.md` (§2.8),
+`README.md`, `Recommendation.md`, `INSTRUCTIONS.md`.
+
+**Re-run** (needs `data/processed/` from Phase 3):
+
+```sh
+.venv/bin/python src/evaluate_loho.py    # ~24 min on 4 cores
+```
+
+**Outputs.**
+- `reports/loho_metrics.csv` (per house)
+- `reports/loho_summary.csv` (mean, median, min and max across houses)
+- `reports/figures/loho_per_house.png`
+
+**Key findings.**
+- **Daily energy:** the model has the lowest daily washing-machine energy
+  error in **8 of 8** held-out houses. Mean 0.33 kWh/day, against 0.56 for
+  always-off and 0.53 for the hour profile, about 40 % lower.
+- **On/off detection:** mean F1 0.45 (0.31-0.76). It finds 78-100 % of real
+  cycles, but in 7 of 8 houses it predicts 2-6× too many. False alarms are
+  the general weakness; House 15 is the exception.
+- **MAE:** minute-level MAE is worse than always-off in 6 of 8 houses (a tie
+  in House 7, a win in House 15). This is the same trade-off as in Phase 4.
+- **The two Phase 4 test houses** turn out to be the best (House 15) and the
+  worst on daily energy (House 8) of the 8. The typical house lies in between.
+
+**Commits.** `85fbdaa` (LOHO script, outputs, run_all.sh), `de053a6` (docs),
+plus this docs commit.
