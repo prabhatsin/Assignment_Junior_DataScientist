@@ -38,6 +38,7 @@ step "Phase 1: date coverage of all files"         "$PY" src/data_coverage.py
 step "Phase 2: raw House 1 cleaning"               "$PY" src/clean_raw_house1.py
 step "Phase 3: washing-machine EDA"                "$PY" src/wm_eda.py
 step "Phase 4: disaggregation model"               "$PY" src/train_model.py
+step "Phase 7: leave-one-house-out evaluation"   "$PY" src/evaluate_loho.py
 
 echo
 echo "All steps finished. Results: reports/ and reports/figures/; data in data/ (git-ignored)."
