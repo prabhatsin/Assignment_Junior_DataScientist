@@ -483,3 +483,50 @@ docs commit.
 
 **Commits.** `85fbdaa` (LOHO script, outputs, run_all.sh), `de053a6` (docs),
 plus this docs commit.
+
+---
+
+## Phase 7b - Derived statistics, traceable and checked
+
+**What and why.**
+- **The problem:** several numbers in RESULTS.md and Recommendation.md were
+  first computed ad hoc:
+  - the §1.4 gap-length and duration tables;
+  - the 17:00-19:59 evening-start share;
+  - the heating share of wash energy;
+  - the pooled 8+15 daily-energy and cycle values in §2.5.
+- **The fix:** `src/derived_stats.py` recomputes them **from saved outputs
+  only** (`data/processed/` tables, `reports/wm_cycles.csv`,
+  `reports/model_test_metrics.csv`, and `test_predictions.csv` to count
+  test days). There is no retraining.
+- **What it writes:** `reports/derived_*.csv`.
+- **The check:** it compares every value with the text of RESULTS.md (17
+  checks) and exits with an error if any no longer matches, so documentation
+  drift is caught by `run_all.sh`.
+- **Pooled 2.5 cycle counts:**
+  - recovered from the per-house rates in `model_test_metrics.csv`, which
+    are stored to 3 decimals;
+  - when two counts are consistent with the stored rate, the script keeps the
+    range (only the chosen model's House 8 precision count, 546-547);
+  - the pooled precision rounds to 0.25 either way.
+
+**Files created/changed.** `src/derived_stats.py`,
+`reports/derived_cycle_rule_tables.csv`, `reports/derived_evening_share.csv`,
+`reports/derived_heating_share.csv`, `reports/derived_pooled_test.csv`,
+`run_all.sh` (new last step), `README.md`, `INSTRUCTIONS.md`.
+
+**Re-run** (needs Phase 3 and Phase 4 outputs):
+
+```sh
+.venv/bin/python src/derived_stats.py    # ~15 s
+```
+
+**Outputs.** `reports/derived_*.csv`, plus a PASS/FAIL list printed to
+the console.
+
+**Key findings.**
+- All 17 checks pass: every recomputed value matches RESULTS.md.
+- A deliberate one-digit change to RESULTS.md made the script report FAIL and
+  exit with code 1. RESULTS.md was then restored.
+
+**Commits.** `e43d582` (script, outputs, run_all.sh, README), plus this docs commit.
