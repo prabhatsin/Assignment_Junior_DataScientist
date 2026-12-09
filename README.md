@@ -26,6 +26,7 @@ pipeline that:
 | Washing-machine EDA (8 houses) | `src/wm_eda.py` (+ `src/refit.py`) | `data/processed/house{N}_1min.csv`, `reports/wm_*.csv`, 4 figures |
 | Disaggregation model | `src/train_model.py` (+ `src/features.py`) | `reports/model_*.csv`, 3 figures |
 | Leave-one-house-out check (8 folds) | `src/evaluate_loho.py` | `reports/loho_*.csv`, 1 figure |
+| Derived numbers quoted in RESULTS.md, recomputed from saved outputs (no retraining) and checked against the text | `src/derived_stats.py` | `reports/derived_*.csv` |
 
 All figures are in [`reports/figures/`](reports/figures/).
 
@@ -56,6 +57,7 @@ python3 -m venv .venv
 .venv/bin/python src/wm_eda.py            # section 2, ~1.5 min
 .venv/bin/python src/train_model.py       # section 3, ~13-17 min
 .venv/bin/python src/evaluate_loho.py     # leave-one-house-out check, ~24 min
+.venv/bin/python src/derived_stats.py     # derived numbers + RESULTS.md check, ~15 s
 ```
 
 Or run everything in one go (it also creates `.venv` if it is missing):

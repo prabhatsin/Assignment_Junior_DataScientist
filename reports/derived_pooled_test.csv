@@ -1,0 +1,7 @@
+model,test_days,daily_energy_MAE_kWh,cycles_predicted,cycles_actual,matched_true_min,matched_true_max,matched_pred_min,matched_pred_max,cycle_recall,cycle_precision_min,cycle_precision_max
+always-off,1039,0.528,0,599,0,0,0,0,0.0,,
+hour-of-day profile,1039,0.6,1195,599,371,371,306,306,0.62,0.26,0.26
+regressor (with time),1039,0.351,2256,599,567,567,565,566,0.95,0.25,0.25
+two-part (with time),1039,0.653,2150,599,565,565,570,571,0.94,0.27,0.27
+regressor (no time) [chosen],1039,0.329,2182,599,554,554,546,547,0.92,0.25,0.25
+two-part (no time),1039,0.551,1905,599,554,554,560,560,0.92,0.29,0.29

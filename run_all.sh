@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the whole pipeline end to end: setup -> data -> cleaning -> EDA -> model -> LOHO check.
+# Run the whole pipeline end to end: setup -> data -> cleaning -> EDA -> model -> LOHO check -> derived stats.
 #
 # Usage:  ./run_all.sh
 # Needs:  data/raw/REFIT_RAW_081116.7z and data/raw/CLEAN_REFIT_081116.7z
@@ -39,6 +39,7 @@ step "Phase 2: raw House 1 cleaning"               "$PY" src/clean_raw_house1.py
 step "Phase 3: washing-machine EDA"                "$PY" src/wm_eda.py
 step "Phase 4: disaggregation model"               "$PY" src/train_model.py
 step "Phase 7: leave-one-house-out evaluation"   "$PY" src/evaluate_loho.py
+step "Derived stats + check against RESULTS.md"  "$PY" src/derived_stats.py
 
 echo
 echo "All steps finished. Results: reports/ and reports/figures/; data in data/ (git-ignored)."
