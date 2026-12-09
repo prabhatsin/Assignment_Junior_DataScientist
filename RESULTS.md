@@ -418,12 +418,18 @@ learned on training houses do not transfer.
 | 15 | Hour-of-day profile | 43.1 | 0.62 | 0.580 | 0.04 | 0.79 | 0.07 | 598 / 243 | 0.87 | 0.26 |
 | 15 | **Regressor, no time (chosen)** | **10.9** | 0.53 | 0.216 | 0.75 | 0.74 | 0.74 | 256 / 243 | 0.82 | 0.78 |
 | 15 | *Two-part, no time (first-run choice)* | 8.8 | 0.15 | 0.116 | 0.75 | 0.79 | 0.77 | 256 / 243 | 0.82 | 0.83 |
-| 8+15 | Always-off | **23.4** | 1.00 | 0.528 | - | 0 | 0 | | | |
-| 8+15 | Hour-of-day profile | 49.4 | **0.19** | 0.600 | 0.03 | 0.57 | 0.05 | | | |
-| 8+15 | **Regressor, no time (chosen)** | 26.2 | 0.23 | **0.329** | 0.28 | 0.84 | 0.42 | | | |
-| 8+15 | *Two-part, no time (first-run choice)* | 39.1 | 0.86 | 0.551 | 0.35 | 0.88 | 0.51 | | | |
+| 8+15 | Always-off | **23.4** | 1.00 | 0.528 | - | 0 | 0 | 0 / 599 | 0 | - |
+| 8+15 | Hour-of-day profile | 49.4 | **0.19** | 0.600 | 0.03 | 0.57 | 0.05 | 1,195 / 599 | 0.62 | 0.26 |
+| 8+15 | **Regressor, no time (chosen)** | 26.2 | 0.23 | **0.329** | 0.28 | 0.84 | 0.42 | 2,182 / 599 | 0.92 | 0.25 |
+| 8+15 | *Two-part, no time (first-run choice)* | 39.1 | 0.86 | 0.551 | 0.35 | 0.88 | 0.51 | 1,905 / 599 | 0.92 | 0.29 |
 
 Pooled daily energy MAE is the mean over all 1,039 test days (511 in House 8, 528 in House 15). It is computed as the day-weighted average of the per-house values; recomputing it directly from the saved predictions gives the same values within 0.001.
+
+Pooled cycle columns come from the per-house counts in `reports/model_test_metrics.csv`:
+- *Cycles predicted / actual* are the two houses' totals.
+- *Cycle recall* = true cycles matched by a predicted cycle ÷ all true cycles.
+- *Cycle precision* = predicted cycles that overlap a true cycle ÷ all predicted cycles.
+- The CSV stores recall and precision to 3 decimals. Matched counts were recovered from them and are unique, except the chosen model in House 8: 346 or 347 of 1,926 predicted cycles are real. Pooled precision is 0.25 either way.
 
 The models with time features are in `reports/model_test_metrics.csv`. They
 behave very similarly.

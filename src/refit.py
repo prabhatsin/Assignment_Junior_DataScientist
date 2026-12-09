@@ -86,7 +86,7 @@ def load_house_1min(house: int, use_cache: bool = True) -> pd.DataFrame:
 # A washing-machine cycle = power above ON_W (standby is <= 5 W in every house;
 # drum motion is >= ~50 W), with pauses shorter than MERGE_GAP_MIN bridged,
 # lasting at least MIN_DURATION_MIN. Thresholds are justified in RESULTS.md.
-MERGE_GAP_MIN = 10    # 87 % of off-gaps under 1 h are < 10 min (pauses inside a cycle)
+MERGE_GAP_MIN = 10    # 83 % of off-gaps under 1 h are < 10 min (pauses inside a cycle)
 MIN_DURATION_MIN = 20  # trough in the event-duration histogram; shorter events are blips
 
 
