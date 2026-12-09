@@ -64,9 +64,9 @@ reproducible place for code, data and outputs.
 - Installed only the packages used directly: pandas, numpy (data handling),
   matplotlib (figures), lightgbm (model), scikit-learn (required by
   LightGBM's scikit-learn-style `LGBMRegressor`/`LGBMClassifier` interface),
-  py7zr (extract `.7z` archives from Python), requests (downloads),
-  jupyter (optional notebooks; no notebook is needed to run the
-  pipeline).
+  py7zr (extract `.7z` archives from Python), requests (downloads).
+  `jupyter` was also installed at first for optional notebooks, but it was
+  removed from `requirements.txt` later because no code or notebook uses it.
 - `requirements.txt` pins exactly those packages. It is hand-written, not
   produced by `pip freeze`, so it does not lock transitive dependencies.
 - `.gitignore` keeps data (`data/`, `*.7z`, CSVs), the venv, caches,
@@ -85,7 +85,7 @@ reproducible place for code, data and outputs.
 **Key findings.**
 - Python 3.12.3; pinned versions: pandas 3.1.2, numpy 2.5.5,
   matplotlib 3.11.2, scikit-learn 1.9.1, lightgbm 4.7.0, py7zr 1.1.4,
-  requests 2.34.2, jupyter 1.1.1.
+  requests 2.34.2 (jupyter 1.1.1 was listed at first and later removed as unused).
 - The GitHub remote was empty, so this is the first commit on `main`.
 
 **Commits.** `303103b` (setup), plus a follow-up docs commit recording this hash.
