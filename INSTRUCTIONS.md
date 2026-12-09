@@ -200,7 +200,7 @@ cross-checked against the official cleaned House 1, with correlation 0.998-0.999
   limits: a 13 A plug and a 100 A supply.
 - After cleaning, 13.2 % of minutes are aggregate outages (409 runs > 5 min,
   including a 41.6-day gap in Jan-Mar 2014). The official cleaned data
-  appears 1 h off in summer 2015, which will be handled in Phase 3.
+  appears 1 h off in summer 2015. This was handled in Phase 3.
 
 **Commits.** `338f4c5` (pipeline, summary, figures), `e5f0710` (DATA.md),
 plus this docs commit.

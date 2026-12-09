@@ -51,7 +51,7 @@ python3 -m venv .venv
 
 ```sh
 .venv/bin/python src/download_data.py     # fetches the readme, extracts both archives (~6 min)
-.venv/bin/python src/data_coverage.py     # ~2 min
+.venv/bin/python src/data_coverage.py     # ~2.5 min
 .venv/bin/python src/clean_raw_house1.py  # section 1, ~1 min
 .venv/bin/python src/wm_eda.py            # section 2, ~1.5 min
 .venv/bin/python src/train_model.py       # section 3, ~13-17 min
@@ -69,8 +69,10 @@ Each step is explained in [INSTRUCTIONS.md](INSTRUCTIONS.md).
 **Reproducibility check.**
 - `run_all.sh` was run from a fresh clone of this repository, with a new
   venv and only the two archives added.
-- Every report table and figure it regenerated was byte-identical to the
-  committed versions.
+- Every report table and figure it regenerated (Phases 1-4) was
+  byte-identical to the committed versions.
+- The leave-one-house-out step was added to `run_all.sh` afterwards. It was
+  run on its own, not yet as part of a fresh-clone run.
 - Seeds are fixed, LightGBM runs in deterministic mode, and all paths are
   relative.
 

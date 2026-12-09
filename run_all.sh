@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the whole pipeline end to end: setup -> data -> cleaning -> EDA -> model.
+# Run the whole pipeline end to end: setup -> data -> cleaning -> EDA -> model -> LOHO check.
 #
 # Usage:  ./run_all.sh
 # Needs:  data/raw/REFIT_RAW_081116.7z and data/raw/CLEAN_REFIT_081116.7z

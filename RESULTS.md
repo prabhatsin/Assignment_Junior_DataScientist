@@ -1,7 +1,7 @@
 # RESULTS
 
 Washing-machine EDA (assignment section 2) and the disaggregation model
-(section 3, added in Phase 4).
+(section 3), including a leave-one-house-out check (§2.8).
 
 ---
 
@@ -531,6 +531,11 @@ the true cycle with the most energy missed.
 
 ### 2.7 Summary and next steps
 
+*This summary covers the two-house test of §2.5. The leave-one-house-out
+check in §2.8 confirms it over all 8 houses: lowest daily-energy error in
+8/8 houses (mean 0.33 vs 0.53-0.56 kWh/day), mean F1 0.45, and false alarms
+in most houses.*
+
 - **On unseen houses,** a LightGBM regressor on window features of the
   aggregate:
   - beats both baselines on daily energy error in both test houses (0.45 vs
@@ -606,7 +611,8 @@ profile (mean):
   daily-energy error in **8 out of 8** held-out houses, against both
   baselines. The margin is large in heavy-use houses (House 7: 0.28 vs
   0.88 kWh/day) and almost zero in the lightest user (House 9: 0.35 vs 0.36).
-- **The two test houses were not unusually easy or hard.**
+- **The two test houses of §2.5 happen to be the two extremes,** so neither
+  result alone is typical:
   - House 15 is the best of the 8 held-out houses (F1 0.76).
   - House 8 is the worst on daily energy (0.46), as seen before.
   - The typical house sits in between: F1 0.31-0.58, median 0.39.
