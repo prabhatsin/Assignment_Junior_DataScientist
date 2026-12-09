@@ -174,11 +174,15 @@ cycles last over 4 hours:
 ### 1.5 Usage patterns
 
 Starts are counted in UK local time, since behaviour follows the wall clock.
+Shares are computed from the cycle start times in `reports/wm_cycles.csv`.
+The heating share in §1.6 comes from the same cycles and the 1-minute tables
+in `data/processed/`.
 
 | Pooled share of cycle starts | |
 |---|---|
 | 07:00-10:59 | 32.4 % (peak 08:00, 9.4 %) |
 | 18:00-19:59 | 14.2 % |
+| 17:00-19:59 (evening network peak) | 18.3 % (705 of 3,843 cycles); by house 0.6 % (House 8) to 37.7 % (House 10) |
 | 22:00-05:59 | 8.3 % |
 | Saturday / Friday / Mon-Thu average | 18.3 % / 16.0 % / 13.0 % |
 
@@ -227,6 +231,9 @@ Starts are counted in UK local time, since behaviour follows the wall clock.
   heater runs, i.e. wash temperature, rather than on total duration.
   - Example: House 10's 2-hour cycles use less energy than House 8's 1-hour
     ones.
+- **Heating dominates energy.** Across all 3,843 cycles, **77.8 %** of
+  washing-machine energy is drawn in minutes above 1 kW, i.e. the heating
+  block. By house it ranges from 63.7 % (House 5) to 89.9 % (House 8).
 - **Consequence for modelling:** a model can rely on the ~2 kW heating step
   across houses, but should not expect a fixed cycle length.
 
