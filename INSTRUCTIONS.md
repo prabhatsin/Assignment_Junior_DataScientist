@@ -507,8 +507,13 @@ plus this docs commit.
   - recovered from the per-house rates in `model_test_metrics.csv`, which
     are stored to 3 decimals;
   - when two counts are consistent with the stored rate, the script keeps the
-    range (only the chosen model's House 8 precision count, 546-547);
-  - the pooled precision rounds to 0.25 either way.
+    range;
+  - for the chosen model this happens once: in House 8, 346 or 347 of the
+    1,926 predicted cycles are real, so the pooled 8+15 count is 546 or 547 of
+    2,182, and the pooled precision rounds to 0.25 either way;
+  - the two with-time models, which are only in the CSV and not in the
+    RESULTS table, have a similar one-count range (pooled 565-566 and
+    570-571).
 
 **Files created/changed.** `src/derived_stats.py`,
 `reports/derived_cycle_rule_tables.csv`, `reports/derived_evening_share.csv`,

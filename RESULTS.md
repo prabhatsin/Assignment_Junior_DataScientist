@@ -436,7 +436,7 @@ Pooled cycle columns come from the per-house counts in `reports/model_test_metri
 - *Cycles predicted / actual* are the two houses' totals.
 - *Cycle recall* = true cycles matched by a predicted cycle ÷ all true cycles.
 - *Cycle precision* = predicted cycles that overlap a true cycle ÷ all predicted cycles.
-- The CSV stores recall and precision to 3 decimals. Matched counts were recovered from them and are unique, except the chosen model in House 8: 346 or 347 of 1,926 predicted cycles are real. Pooled precision is 0.25 either way.
+- The CSV stores recall and precision to 3 decimals. Matched counts were recovered from them and are unique, except the chosen model in House 8: 346 or 347 of 1,926 predicted cycles are real. The pooled 8+15 count is therefore 546 or 547 of 2,182, and pooled precision is 0.25 either way.
 
 The models with time features are in `reports/model_test_metrics.csv`. They
 behave very similarly.
