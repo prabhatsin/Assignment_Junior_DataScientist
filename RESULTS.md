@@ -39,6 +39,12 @@ the channel is active. These 8 were chosen because:
 
 Houses left out:
 - **House 4:** has two machines, and its main channel is rarely used.
+- **Why House 8 was kept but House 4 was not:** House 8's washing machine
+  has its own plug (Appliance4), so the target is unambiguous, and its
+  washer-dryer (Appliance3) is just another load hidden in the aggregate. It
+  is rarely used: above 500 W on 105 days, 2,336 minutes, against 8,557 for
+  the washing machine. House 4 has two washing machines on two plugs, so
+  there is no single "washing machine" target.
 - **House 12:** has no washing-machine channel.
 - The rest were not needed. Including them is listed as a possible improvement.
 
@@ -131,26 +137,31 @@ on-minutes:
 
 | Gap length (min) | 1 | 2 | 3 | 4 | 5 | 6-7 | 8-9 | 10-14 | 15-19 | 20-29 | 30-59 | 60+ |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Count | 4,056 | 1,403 | 544 | 249 | 144 | 156 | 126 | 248 | 147 | 225 | 399 | 4,198 |
+| Count | 3,783 | 1,334 | 517 | 224 | 131 | 139 | 115 | 361 | 198 | 294 | 456 | 4,212 |
 
 - Short gaps (fill/drain/soak pauses inside a cycle) fall away quickly.
-- 87 % of gaps under an hour are shorter than 10 minutes.
+- 83 % of gaps under an hour are shorter than 10 minutes.
 - Gaps longer than an hour are separate loads.
 
 **Z = 20 min (minimum cycle length).** Event durations after merging:
 
 | Duration (min) | 1 | 2 | 3-4 | 5-9 | 10-19 | 20-29 | 30-44 | 45-59 | 60-89 | 90-119 | 120-179 | 180+ |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Events | 484 | 137 | 125 | 190 | 216 | 138 | 345 | 802 | 1,403 | 734 | 571 | 81 |
+| Events | 764 | 171 | 173 | 288 | 290 | 170 | 362 | 789 | 1,239 | 699 | 532 | 52 |
 
-- Per minute of bin width, the distribution is lowest at 20-29 min.
-- Real washes form the bulk at 30-180 min, peaking at 60-90 min.
-- The ~750 events under 5 minutes are blips: door lock, display, single-sample
-  spikes.
+- Per minute of bin width, the distribution is lowest at 20-29 min (17
+  events per minute, against 29 at 10-19 and 24 at 30-44).
+- Real washes form the bulk at 30-180 min; the largest bin is 60-89 min.
+- The 1,108 events under 5 minutes are blips: door lock, display,
+  single-sample spikes.
+- The events of 20 minutes or more add up to exactly the 3,843 cycles below.
 
-*(Both tables were computed before the stuck-value rule was added. Re-running
-it shifts the counts only slightly; the 20 W / 10 min / 20 min choices are
-unchanged.)*
+*Both tables were computed with the final pipeline, after the stuck-value
+rule (`data/processed/house{N}_1min.csv`). The 20 W / 10 min / 20 min
+choices still hold:*
+- *Short gaps still fall away steeply between 1 and 5 minutes, and 83 % of
+  sub-hour gaps are under 10 minutes.*
+- *The duration trough is still at 20-29 minutes.*
 
 **Result.** 3,843 cycles in total; only 18 overlap a missing minute. 26
 cycles last over 4 hours:
@@ -407,10 +418,12 @@ learned on training houses do not transfer.
 | 15 | Hour-of-day profile | 43.1 | 0.62 | 0.580 | 0.04 | 0.79 | 0.07 | 598 / 243 | 0.87 | 0.26 |
 | 15 | **Regressor, no time (chosen)** | **10.9** | 0.53 | 0.216 | 0.75 | 0.74 | 0.74 | 256 / 243 | 0.82 | 0.78 |
 | 15 | *Two-part, no time (first-run choice)* | 8.8 | 0.15 | 0.116 | 0.75 | 0.79 | 0.77 | 256 / 243 | 0.82 | 0.83 |
-| 8+15 | Always-off | **23.4** | 1.00 | | - | 0 | 0 | | | |
-| 8+15 | Hour-of-day profile | 49.4 | **0.19** | | 0.03 | 0.57 | 0.05 | | | |
-| 8+15 | **Regressor, no time (chosen)** | 26.2 | 0.23 | | 0.28 | 0.84 | 0.42 | | | |
-| 8+15 | *Two-part, no time (first-run choice)* | 39.1 | 0.86 | | 0.35 | 0.88 | 0.51 | | | |
+| 8+15 | Always-off | **23.4** | 1.00 | 0.528 | - | 0 | 0 | | | |
+| 8+15 | Hour-of-day profile | 49.4 | **0.19** | 0.600 | 0.03 | 0.57 | 0.05 | | | |
+| 8+15 | **Regressor, no time (chosen)** | 26.2 | 0.23 | **0.329** | 0.28 | 0.84 | 0.42 | | | |
+| 8+15 | *Two-part, no time (first-run choice)* | 39.1 | 0.86 | 0.551 | 0.35 | 0.88 | 0.51 | | | |
+
+Pooled daily energy MAE is the mean over all 1,039 test days (511 in House 8, 528 in House 15). It is computed as the day-weighted average of the per-house values; recomputing it directly from the saved predictions gives the same values within 0.001.
 
 The models with time features are in `reports/model_test_metrics.csv`. They
 behave very similarly.
